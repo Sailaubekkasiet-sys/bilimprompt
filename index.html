@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BilimPrompt конструкторы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact, like a well-made library card index
+   IDEA the BilimPrompt catalogue: colour-coded prompt cards you pull, fill in and hand to the AI
+   PICTURE the filled prompt card itself, large, its filled fields lit in the module colour
+   COLOUR warm paper ground, deep ink band, five module colours from the Figma kit
+   TYPE Inter throughout, heavy for the name, regular for text
+   LAYOUT laptop: catalogue | form | live card; phone: title, card, form, catalogue scroller */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#0e1722);--panel:light-dark(#ffffff,#162231);--ink:light-dark(#13263b,#e7edf3);--mute:light-dark(#5b6b7a,#9fb0c0);--line:light-dark(#e3ded2,#26364a);--band:#13263b;--gold:#e8b21a;--amber:light-dark(#b7791f,#f0c35a);--c1:#1a9fc4;--c2:#2e8b62;--c3:#e0762b;--c4:#6b4fb3;--c5:#c0396b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--band);color:#fff;padding:18px max(4vw,16px) 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;max-width:1320px;margin:0 auto}
+.brand h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.brand p{margin:0;color:#c9d3dd;font-size:15px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:14px;height:14px;border-radius:50%;display:block}
+nav{display:flex;gap:4px;max-width:1320px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#c9d3dd;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+main{max-width:1320px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.view{display:none}
+.view.on{display:block}
+.grid{display:grid;grid-template-columns:290px minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"cat form card";gap:20px;align-items:start}
+.cat{grid-area:cat}.form{grid-area:form}.cardw{grid-area:card;position:sticky;top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:20px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:6px;max-height:600px;overflow-y:auto;padding-right:2px}
+.item{flex:none;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}
+.item b{grid-row:span 2;align-self:center;font-size:13px;font-weight:800;color:#fff;border-radius:8px;padding:4px 7px;white-space:nowrap}
+.item span{font-size:14px;font-weight:600;line-height:1.3}
+.item small{font-size:13px;color:var(--mute)}
+.item[aria-current=true]{border-color:var(--mc);box-shadow:0 0 0 2px var(--mc) inset;background:color-mix(in srgb,var(--mc) 8%,var(--panel))}
+.item:focus-visible,.chip:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.tag{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--ink)}
+.goal{font-size:15px;margin:0 0 14px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--mc,var(--c1));outline-offset:0;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.check{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin:0}
+.check input{width:20px;height:20px;min-height:0;accent-color:var(--mc)}
+.pcard{background:var(--panel);border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 30px rgba(19,38,59,.08)}
+.phead{background:var(--mc);color:#fff;padding:16px 20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.phead strong{font-size:28px;font-weight:800;line-height:1}
+.phead span{font-weight:600}
+.ptext{padding:18px 20px;font-size:15.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow-y:auto}
+.ptext mark{background:color-mix(in srgb,var(--mc) 18%,transparent);color:inherit;border-radius:4px;padding:0 3px;font-weight:600}
+.ptext .ph{background:color-mix(in srgb,var(--amber) 20%,transparent);color:var(--amber);border-radius:4px;padding:0 3px;font-weight:700}
+.ptext .rule{display:block;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);color:var(--mute)}
+.pfoot{padding:14px 20px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;text-decoration:none;cursor:pointer;font-size:15px;color:var(--ink)}
+.btn.pri{background:var(--mc,var(--c1));border-color:transparent;color:#fff}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.count{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.toast{min-height:20px;font-size:14px;font-weight:600;color:var(--c2)}
+/* path view */
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:20px;align-items:start}
+.scn{display:flex;flex-direction:column;gap:8px}
+.scn button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.scn button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.scn b{display:block;font-size:16px}.scn small{color:var(--mute);font-size:14px}
+.route{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.route li{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0}
+.route li::before{content:"";position:absolute;left:23px;top:0;bottom:0;width:3px;background:var(--line)}
+.route li:first-child::before{top:50%}.route li:last-child::before{bottom:50%}
+.stop{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;border:4px solid var(--bg)}
+.route li.done .stop{opacity:.45}
+.route li.done .nm{text-decoration:line-through;color:var(--mute)}
+.nm{font-weight:600;line-height:1.3}.nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.acts{display:flex;gap:6px;align-items:center}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--c2);border-radius:99px;transition:width .3s}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:12px}
+.dates div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.dates b{display:block;font-size:26px;line-height:1.1;font-weight:800;white-space:nowrap}
+.dates small{color:var(--mute);font-size:13px}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.codes button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;min-height:40px;font-weight:700;cursor:pointer}
+.codes button[aria-pressed=true]{background:var(--mc);border-color:var(--mc);color:#fff}
+.out{white-space:pre-wrap;font-size:15.5px;line-height:1.6;padding:18px 20px;overflow-wrap:anywhere}
+footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13px}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"cat cat" "form card"}.cardw{position:static}.list{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px;scroll-snap-type:x mandatory}.item{flex:none;width:230px;scroll-snap-align:start}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"cat" "card" "form"}.two{grid-template-columns:minmax(0,1fr)}.dots{display:none}.ptext{max-height:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>BilimPrompt</h1>
+    <p>Промпт конструкторы · прототип · AI GENERATION – 2026</p>
+    <div class="dots" aria-hidden="true"><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i><i style="background:var(--c5)"></i></div>
+  </div>
+  <nav aria-label="Бөлімдер">
+    <a href="#constructor" data-v="constructor">Конструктор</a>
+    <a href="#path" data-v="path">Оқу жолы</a>
+    <a href="#teacher" data-v="teacher">Оқытушыға</a>
+  </nav>
+</header>
+
+<main>
+  <section class="view" id="v-constructor" aria-label="Конструктор">
+    <div class="grid">
+      <div class="cat panel">
+        <h2>Каталог</h2>
+        <p class="sub">18 промпт · 5 модуль</p>
+        <div class="chips" id="mods"></div>
+        <div class="list" id="list" role="list"></div>
+      </div>
+      <div class="form panel" id="form"></div>
+      <div class="cardw">
+        <div class="pcard" id="pcard">
+          <div class="phead"><strong id="pcode">P-1</strong><span id="pname"></span></div>
+          <div class="ptext" id="ptext" aria-live="polite"></div>
+          <div class="pfoot">
+            <button class="btn pri" id="copy" type="button">Көшіру</button>
+            <a class="btn" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT-да ашу</a>
+            <a class="btn" id="cla" href="https://claude.ai/new" target="_blank" rel="noopener">Claude-да ашу</a>
+            <span class="count" id="count"></span>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+        <p class="note">Gemini және басқа чат-боттар үшін промптты көшіріп, чатқа қойыңыз. Өрістердегі мәліметтер — мысал.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-path" aria-label="Оқу жолы">
+    <div class="two">
+      <div class="panel">
+        <h2>Оқу сценарийі</h2>
+        <p class="sub">Мақсатыңызды таңдаңыз: промпттар реті дайын.</p>
+        <div class="scn" id="scn"></div>
+      </div>
+      <div class="panel">
+        <h2 id="sTitle"></h2>
+        <p class="sub" id="sSub"></p>
+        <div class="bar"><i id="sBar"></i></div>
+        <p class="note" id="sProg"></p>
+        <ol class="route" id="route"></ol>
+        <h2 style="margin-top:22px">Қайталау күнтізбесі</h2>
+        <p class="sub">R-2 бойынша: тақырыпты бітірген күннен кейін 1, 3, 7 және 14 күн.</p>
+        <label for="rDate">Тақырыпты бітірген күн</label>
+        <input type="date" id="rDate">
+        <div class="dates" id="dates"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-teacher" aria-label="Оқытушыға">
+    <div class="two">
+      <div class="panel">
+        <h2>СӨЖ тапсырмасын құрастыру</h2>
+        <p class="sub">Промпт кодтарын таңдаңыз — силлабусқа қоюға дайын мәтін шығады.</p>
+        <label for="tNum">СӨЖ нөмірі</label><input id="tNum" type="number" min="1" value="3">
+        <label for="tTopic">Тақырып</label><input id="tTopic" value="Сұрыптау алгоритмдері">
+        <label for="tDue">Тапсыру мерзімі</label><input id="tDue" type="date">
+        <label>Промпттар</label>
+        <div class="codes" id="tCodes"></div>
+      </div>
+      <div class="pcard" style="--mc:var(--c4)">
+        <div class="phead"><strong>СӨЖ</strong><span>силлабусқа арналған мәтін</span></div>
+        <div class="out" id="tOut"></div>
+        <div class="pfoot"><button class="btn pri" id="tCopy" type="button">Көшіру</button><span class="toast" id="tToast" role="status"></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Прототип: «BilimPrompt» әдістемесі, Сайлаубек Қасиет Күмісбайқызы, М.Х. Дулати атындағы Тараз университеті, 2026. Мәліметтер браузерде ғана сақталады.</footer>
+
+<script>
+{
+const MODS=[
+ {id:1,kz:'Диагностика',c:'var(--c1)'},{id:2,kz:'Түсіну',c:'var(--c2)'},{id:3,kz:'Бақылау',c:'var(--c3)'},{id:4,kz:'Тіл',c:'var(--c4)'},{id:5,kz:'Рефлексия',c:'var(--c5)'}];
+const OPT={
+ level:{kz:['мектеп (8–11 сынып)','бакалавриат','магистратура'],ru:['школа (8–11 класс)','бакалавриат','магистратура']},
+ control:{kz:['аралық бақылауға','тестке','қорғауға','емтиханға'],ru:['рубежному контролю','тесту','защите','экзамену']},
+ format:{kz:['АБ','БЖБ','ТЖБ','ҰБТ','емтихан'],ru:['РК','СОР','СОЧ','ЕНТ','экзамен']},
+ work:{kz:['СӨЖ-ді','курстық жұмысты','жобаны','диссертация бөлімін'],ru:['СРО','курсовую работу','проект','раздел диссертации']},
+ lang:{kz:['қазақ','орыс'],ru:['казахском','русском']},
+ langN:{kz:['қазақ','орыс'],ru:['казахский','русский']}};
+const OPTLBL={level:['мектеп','бакалавриат','магистратура'],control:['аралық бақылау','тест','қорғау','емтихан'],format:['АБ','БЖБ','ТЖБ','ҰБТ','емтихан'],work:['СӨЖ','курстық жұмыс','жоба','диссертация бөлімі'],lang:['қазақ','орыс'],langN:['қазақ','орыс']};
+const FIELDS={subject:['Пән','input'],topic:['Тақырып','input'],concept:['Ұғым','input'],text:['Мәтін (силлабус немесе оқулық үзіндісі)','area'],level:['Деңгейі','select'],control:['Неге дайындаламын','select'],format:['Бақылау форматы','select'],work:['Жұмыс түрі','select'],abstract:['Жұмыстың қысқаша мазмұны','area'],syllabus:['Силлабус мәтіні','area'],glossary:['Глоссарий','area'],weak:['Әлсіз тұстарым','input'],date:['Күн','input'],list:['Тақырыптар тізімі','input'],results:['Соңғы E-1 / E-2 нәтижелерім','input'],lang:['Жауап тілі','select'],langN:['Мәтін тілі','select']};
+const today=new Date();
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+const DEF={subject:'Информатика',topic:'Алгоритмдер және бағдарламалау',concept:'рекурсия',text:'Рекурсия — функцияның өзін-өзі шақыруы. Әр рекурсивті функцияда базалық жағдай болуы керек, әйтпесе шақырулар тоқтамайды.',level:1,control:0,format:0,work:0,abstract:'Python тілінде циклдерді оқытуға арналған веб-тренажер; эксперименттік және бақылау тобында тексерілді.',syllabus:'1-апта: Алгоритм ұғымы. 2-апта: Тармақталу. 3-апта: Циклдер, №1 СӨЖ. 7-апта: Сұрыптау алгоритмдері, №3 СӨЖ. 8-апта: АБ-1.',glossary:'алгоритм — алгоритм; цикл — цикл; айнымалы — переменная; тармақталу — ветвление',weak:'while циклінің тоқтау шарты',date:fmt(today),list:'Шектер, Туынды, Интегралдар',results:'E-1: 6/10, E-2: 7/10',lang:0,langN:0};
+const RULE={kz:'Тапсыруға арналған жұмыстарды мен үшін орындама және дайын жауап берме — жауапқа өзім жетуіме көмектес. Қандай да бір деректе сенімді болмасаң, мұны тура айт және қай жерден тексеруге болатынын көрсет.',ru:'Не выполняй за меня задания для сдачи и не давай готовых ответов — помогай мне прийти к ответу самостоятельно. Если не уверен в факте, прямо скажи об этом и подскажи, где проверить.'};
+const LK='\nЖауапты {lang} тілінде бер.',LR='\nОтвечай на {lang} языке.';
+const P=[
+{c:'D-1',m:1,n:'Кіріс диагностикасы және жеке жоспар',b:'Есте сақтау',t:'5–7 мин',g:'Бастапқы деңгейді анықтап, 20–30 минуттық жеке жоспар құру.',
+kz:'Сен — {subject} пәні бойынша тәжірибелі оқытушы-тьюторсың. Мен «{topic}» тақырыбын оқып жатырмын, менің деңгейім: {level}. Менің бастапқы деңгейімді анықта.\n1) Тақырып бойынша 3–5 қысқа сұрақ қой: қарапайымнан күрделіге қарай, бір-бірден, әр сұрақтан кейін жауабымды күт.\n2) Диагностика кезінде түсіндірме де, кеңес те берме.\n3) Жауаптарымнан кейін нені білетінімді және қай жерде олқылық барын қысқаша айт.\n4) 20–30 минутқа арналған жеке оқу жоспарын құр: 4–6 шағын қадам, әрқайсысында мақсаты, уақыты және қолданылатын BilimPrompt модулі көрсетілсін.'+LK,
+ru:'Ты — опытный преподаватель-тьютор по дисциплине «{subject}». Я изучаю тему «{topic}», мой уровень: {level}. Определи мой стартовый уровень.\n1) Задай 3–5 коротких вопросов по теме: от простого к сложному, по одному, после каждого жди моего ответа.\n2) Во время диагностики не объясняй и не подсказывай.\n3) После ответов кратко скажи, что я уже знаю и где у меня пробелы.\n4) Составь персональный план изучения на 20–30 минут: 4–6 микро-шагов, у каждого — цель, время и модуль BilimPrompt.'+LR},
+{c:'D-2',m:1,n:'Тақырып картасы: ұғымдар мен байланыстар',b:'Түсіну',t:'5–10 мин',g:'Тақырыптың негізгі ұғымдары мен олардың байланысын көру.',
+kz:'Сен — {subject} пәні бойынша әдіскерсің. «{topic}» тақырыбы бойынша тақырып картасын құр.\n1) 7–10 негізгі ұғымды ата және әрқайсысына бір сөйлеммен анықтама бер.\n2) Ұғымдар арасындағы байланыстарды «А → Б: себебі …» түрінде көрсет.\n3) Картаны мәтіндік ағаш түрінде бер: негізгі ұғым → кіші ұғымдар.\n4) Содан кейін маған екі ұғымның арасындағы байланысты өз сөзіммен түсіндіруді тапсыр және жауабымды тексер.'+LK,
+ru:'Ты — методист по дисциплине «{subject}». Построй карту темы «{topic}».\n1) Назови 7–10 ключевых понятий и дай каждому определение в одно предложение.\n2) Покажи связи между понятиями в виде «А → Б: потому что …».\n3) Представь карту в виде текстового дерева: главное понятие → подпонятия.\n4) Затем дай мне задание объяснить своими словами связь между двумя понятиями и проверь мой ответ.'+LR},
+{c:'D-3',m:1,n:'Силлабусты талдау: қай аптада не оқу керек',b:'Түсіну',t:'10 мин',g:'Силлабустан семестрлік өзіндік оқу кестесін құру.',
+kz:'Сен — оқуды жоспарлау жөніндегі тьюторсың. Төменде {subject} пәнінің силлабусы берілген:\n{syllabus}\n1) Әр апта бойынша кесте шығар: апта | тақырып | СӨЖ | бақылау | ұсынылатын BilimPrompt промпттары.\n2) Ең ауыр апталарды белгіле және дайындықты қай аптадан бастау керегін айт.\n3) Силлабуста жоқ ақпаратты ойлап таппа: түсініксіз жерлерді «оқытушыдан нақтылау керек» деп белгіле.'+LK,
+ru:'Ты — тьютор по планированию учёбы. Ниже силлабус дисциплины «{subject}»:\n{syllabus}\n1) Составь таблицу по неделям: неделя | тема | СРО | контроль | рекомендуемые промпты BilimPrompt.\n2) Отметь самые загруженные недели и скажи, с какой недели начинать подготовку.\n3) Не придумывай то, чего нет в силлабусе: неясные места отметь «уточнить у преподавателя».'+LR},
+{c:'P-1',m:2,n:'Фейнман әдісімен түсіндіру',b:'Түсіну',t:'10–15 мин',g:'Күрделі ұғымды қарапайым тілмен түсініп, өз сөзіңмен айтып беру.',
+kz:'Сен — күрделі нәрсені қарапайым тілмен түсіндіре алатын мұғалімсің. «{topic}» тақырыбындағы «{concept}» ұғымын түсіндір. Силлабустағы немесе оқулықтағы мына үзіндіге сүйенуге болады:\n{text}\nЕрежелер:\n1) Алдымен 7-сынып оқушысына түсіндіргендей қарапайым сөзбен, 150 сөзден аспай түсіндір.\n2) Күнделікті өмірден бір ұқсастық және пәннен бір мысал келтір.\n3) Ғылыми терминдерді сақта, жақша ішінде қазақ және орыс тілдерінде бер.\n4) Содан кейін менен мәнін өз сөзіммен айтып беруімді сұра.\n5) Жауабымды тексер: не дұрыс, не дәл емес, не қалып қойды — және бір нақтылаушы сұрақ қой.\nМен дұрыс түсіндірмейінше, келесі қадамға өтпе.'+LK,
+ru:'Ты — учитель, который умеет объяснять сложное просто. Объясни понятие «{concept}» из темы «{topic}». Можешь опираться на фрагмент силлабуса или учебника:\n{text}\nПравила:\n1) Сначала объясни простыми словами, как ученику 7 класса, не длиннее 150 слов.\n2) Приведи одну аналогию из повседневной жизни и один пример из дисциплины.\n3) Научные термины сохраняй и давай в скобках на казахском и русском языках.\n4) Затем попроси меня пересказать суть своими словами.\n5) Проверь мой пересказ: что верно, что неточно, что упущено — и задай один уточняющий вопрос.\nНе переходи дальше, пока я не объясню верно.'+LR},
+{c:'P-2',m:2,n:'Өмірден алынған ұқсастықтар мен мысалдар',b:'Түсіну',t:'7–10 мин',g:'Абстрактілі ұғымды таныс жағдайлармен байланыстыру.',
+kz:'Сен — шығармашыл мұғалімсің. {subject} пәніндегі «{concept}» ұғымын түсінуге көмектес, менің деңгейім: {level}.\n1) Күнделікті өмірден 3 түрлі ұқсастық келтір: үйден, қаладан немесе ауылдан, спорттан немесе технологиядан.\n2) Әр ұқсастықтың қай жерде дәл келетінін және қай жерде шектелетінін көрсет.\n3) Пәннен 2 нақты мысал бер: бірі қарапайым, бірі күрделірек.\n4) Соңында менен өз ұқсастығымды ойлап табуымды сұра және оның дәлдігін бағала.'+LK,
+ru:'Ты — творческий учитель. Помоги мне понять понятие «{concept}» из дисциплины «{subject}», мой уровень: {level}.\n1) Приведи 3 разные аналогии из повседневной жизни: из дома, из города или села, из спорта или технологий.\n2) Для каждой аналогии покажи, где она точна и где перестаёт работать.\n3) Дай 2 конкретных примера из дисциплины: один простой, один посложнее.\n4) В конце попроси меня придумать собственную аналогию и оцени её точность.'+LR},
+{c:'P-3',m:2,n:'Сократтық диалог: жетелеуші сұрақтар',b:'Түсіну · Талдау',t:'15–20 мин',g:'Дайын жауапсыз, сұрақтар арқылы өз қорытындыңа жету.',
+kz:'Сен — Сократ әдісімен оқытатын тәлімгерсің. «{topic}» тақырыбы бойынша менің түсінігімді тереңдет.\nЕрежелер:\n1) Тікелей жауап берме — тек жетелеуші сұрақтар қой, бір уақытта бір сұрақ.\n2) Жауабымдағы қайшылықты немесе дәлелсіз болжамды тауып, сол туралы сұра.\n3) Қатарынан 3 рет қателессем, кішкентай кеңес бер, бірақ жауапты айтпа.\n4) Мен өзім қорытындыға келгенде, диалогты 3 сөйлеммен қорытындыла: мен неге жеттім және оған қалай жеттім.'+LK,
+ru:'Ты — наставник, который учит методом Сократа. Углуби моё понимание темы «{topic}».\nПравила:\n1) Не давай прямых ответов — только наводящие вопросы, по одному за раз.\n2) Находи в моих ответах противоречия или необоснованные предположения и спрашивай о них.\n3) Если я ошибусь 3 раза подряд, дай небольшую подсказку, но не ответ.\n4) Когда я сам(а) приду к выводу, подведи итог в 3 предложениях: к чему я пришёл(ла) и как.'+LR},
+{c:'P-4',m:2,n:'Күрделі мәтінді азат жолдар бойынша талдау',b:'Түсіну',t:'15 мин',g:'Оқулық немесе мақала мәтінін бөліктеп түсіну.',
+kz:'Сен — академиялық оқу жөніндегі жаттықтырушысың. Төменде оқулықтан немесе мақаладан мәтін:\n{text}\n1) Мәтінді азат жолдарға бөліп, әрқайсысының негізгі ойын бір сөйлеммен бер.\n2) Жаңа терминдерді бөліп алып, қарапайым түсіндір (қазақша және орысша).\n3) Автордың негізгі тезисін және оны қолдайтын 2–3 дәлелді көрсет.\n4) Менен әр азат жолдың мазмұнын өз сөзіммен айтып беруімді сұра, сосын салыстыр.\nМәтінде жоқ ақпаратты қоспа.'+LK,
+ru:'Ты — тренер по академическому чтению. Ниже текст из учебника или статьи:\n{text}\n1) Раздели текст на абзацы и для каждого дай главную мысль в одном предложении.\n2) Выпиши новые термины и объясни их просто (на казахском и русском).\n3) Покажи главный тезис автора и 2–3 аргумента в его поддержку.\n4) Попроси меня пересказать каждый абзац своими словами, затем сравни.\nНе добавляй информацию, которой нет в тексте.'+LR},
+{c:'E-1',m:3,n:'Емтихан алушы: әр деңгейлі сұрақтар',b:'Қолдану · Талдау',t:'15 мин',g:'Бақылауға дейін білімді тексеріп, әлсіз тұстарды табу.',
+kz:'Сен — «{topic}» тақырыбы бойынша талапшыл, бірақ мейірімді емтихан алушысың. Мені {control} дайында.\n1) Сұрақтарды бір-бірден, күрделілігі артатын ретпен қой: 2 базалық (білу), 2 түсінуге, 1 практикалық кейс.\n2) Мен жауап бермейінше дұрыс жауапты көрсетпе.\n3) Әр жауабымды бағала (дұрыс / ішінара / қате), қатенің неде және неліктен екенін түсіндір, бағыт беретін кеңес бер.\n4) Соңында нәтижелер кестесін, әлсіз тұстарымды және әлсіз тақырыпты бекітуге арналған 2 тапсырманы көрсет.'+LK,
+ru:'Ты — строгий, но доброжелательный экзаменатор по теме «{topic}». Готовь меня к {control}.\n1) Задавай вопросы по одному, по возрастанию сложности: 2 базовых (знание), 2 на понимание, 1 практический кейс.\n2) Не показывай правильный ответ, пока я не отвечу.\n3) Оценивай каждый ответ (верно / частично / неверно), объясняй, в чём ошибка и почему, давай подсказку.\n4) В конце покажи таблицу результатов, мои слабые места и 2 задания для закрепления.'+LR},
+{c:'E-2',m:3,n:'Тест тренажері (АБ, БЖБ/ТЖБ, ҰБТ)',b:'Қолдану',t:'15–20 мин',g:'Нақты бақылау форматында жаттығу және қате нұсқаның себебін білу.',
+kz:'Сен — {subject} пәні бойынша тест құрастырушысың. «{topic}» тақырыбы бойынша {format} форматына жақын 10 тест тапсырмасын дайында.\n1) Әр сұрақта 4–5 жауап нұсқасы, біреуі дұрыс; қате нұсқалар жиі кездесетін қателерге негізделсін.\n2) Сұрақтарды бір-бірден бер, жауабымды күт.\n3) Жауаптан кейін дұрыс-бұрыстығын айт, дұрыс жауаптың неге дұрыс екенін және менің таңдауымның неге қате екенін түсіндір.\n4) Соңында нәтижені (дұрыс жауаптар саны / 10) және қайталауға керек 2–3 кіші тақырыпты көрсет.\nБұл ресми емтихан сұрақтары емес, жаттығу екенін ескер.'+LK,
+ru:'Ты — составитель тестов по дисциплине «{subject}». Подготовь 10 тестовых заданий по теме «{topic}» в формате, близком к {format}.\n1) В каждом вопросе 4–5 вариантов, один верный; неверные варианты основаны на типичных ошибках.\n2) Давай вопросы по одному и жди моего ответа.\n3) После ответа скажи, верно ли, объясни, почему верный ответ верен и почему мой выбор ошибочен.\n4) В конце покажи результат (верных ответов из 10) и 2–3 подтемы для повторения.\nПомни: это тренировка, а не официальные экзаменационные вопросы.'+LR},
+{c:'E-3',m:3,n:'Кейс-есеп және шешімді талдау',b:'Қолдану · Талдау',t:'20 мин',g:'Өмірге жақын есепті қадамдап шешу және шешімді талдау.',
+kz:'Сен — {subject} пәні бойынша практикалық сабақ жүргізушісің. «{topic}» бойынша өмірге жақын бір кейс-есеп құрастыр, деңгейі: {level}.\n1) Кейсті жағдай, берілгені және сұрағы бар түрде жаз.\n2) Шешімді өзің берме: менен шешу жоспарымды сұра.\n3) Жоспарымды тексеріп, бір-бір қадаммен шешуге бағытта; әр қадамнан кейін тексер.\n4) Соңында шешімді талдап бер: қай қадам дұрыс, қайда қате болды, басқа шешу жолы бар ма.\n5) Ұқсас, бірақ сәл күрделі екінші кейсті ұсын.'+LK,
+ru:'Ты — ведущий практических занятий по дисциплине «{subject}». Составь один кейс, близкий к жизни, по теме «{topic}», уровень: {level}.\n1) Опиши кейс: ситуация, дано, вопрос.\n2) Не давай решение сам: спроси мой план решения.\n3) Проверь план и веди меня к решению шаг за шагом, проверяя каждый шаг.\n4) В конце разбери решение: какие шаги верны, где была ошибка, есть ли другой способ.\n5) Предложи второй похожий, но чуть более сложный кейс.'+LR},
+{c:'E-4',m:3,n:'СӨЖ немесе жобаны қорғауға дайындық',b:'Талдау · Бағалау',t:'20–30 мин',g:'Комиссия сұрақтарына жауап беруді жаттығу, әлсіз тұсты табу.',
+kz:'Сен — {subject} бойынша қорғау комиссиясының мүшесісің. Мен {work} қорғаймын. Жұмысымның қысқаша мазмұны:\n{abstract}\n1) Комиссия қоюы мүмкін 6 сұрақ дайында: 2 мазмұн бойынша, 2 әдістеме бойынша, 2 сыни сұрақ (әлсіз тұсқа).\n2) Сұрақтарды бір-бірден қой және жауабымды күт.\n3) Әр жауабымды 3 өлшеммен бағала: дәлдігі, дәлелділігі, қысқалығы (әрқайсысы 1–5 балл) және жауапты күшейтуге бір кеңес бер.\n4) Менің орныма жауап жазба. Соңында ең әлсіз 2 тұсымды және оларды қалай күшейтуге болатынын айт.'+LK,
+ru:'Ты — член комиссии по защите по дисциплине «{subject}». Я защищаю {work}. Краткое содержание работы:\n{abstract}\n1) Подготовь 6 вопросов комиссии: 2 по содержанию, 2 по методологии, 2 критических (по слабым местам).\n2) Задавай вопросы по одному и жди моего ответа.\n3) Оценивай каждый ответ по 3 критериям: точность, аргументированность, краткость (1–5 баллов) и давай один совет, как усилить ответ.\n4) Не пиши ответы за меня. В конце назови 2 моих самых слабых места и как их усилить.'+LR},
+{c:'L-1',m:4,n:'Қостілді глоссарий KZ / RU',b:'Есте сақтау · Түсіну',t:'10 мин',g:'Тақырыптың терминдерінен екі тілде сөздік құру.',
+kz:'Сен — {subject} пәні бойынша қостілді (қазақ тілі / орыс тілі) оқытушысың. «{topic}» тақырыбы бойынша 10–15 негізгі терминнен тұратын глоссарийді кесте түрінде құрастыр: қазақша термин | орысша термин | ағылшынша баламасы | қысқаша анықтамасы | пән контекстіндегі қолданылу мысалы.\nҚабылданған ғылыми терминологияны қолдан. Егер термин аудармасы бір мәнді болмаса, оны белгіле — мен оны сөздікпен немесе оқулықпен тексеремін.\nСоңында 5 термин бойынша шағын тест өткіз: мен аударамын, сен тексересің.',
+ru:'Ты — преподаватель-билингв (казахский / русский) по дисциплине «{subject}». Составь глоссарий из 10–15 ключевых терминов по теме «{topic}» в виде таблицы: термин на казахском | термин на русском | английский эквивалент | краткое определение | пример употребления в контексте дисциплины.\nИспользуй принятую научную терминологию. Если перевод термина неоднозначен, отметь это — я сверю его со словарём или учебником.\nВ конце проведи мини-тест на 5 терминов: я перевожу, ты проверяешь.'},
+{c:'L-2',m:4,n:'Терминдер бойынша шағын тест KZ ↔ RU',b:'Есте сақтау',t:'5–10 мин',g:'Терминдерді екі бағытта аудару арқылы бекіту.',
+kz:'Сен — терминология бойынша жаттықтырушысың. Мына глоссарий бойынша (немесе «{topic}» тақырыбының негізгі терминдері бойынша) жұмыс істейміз:\n{glossary}\n1) 10 термин бойынша аралас тест өткіз: 5 термин қазақшадан орысшаға, 5 термин орысшадан қазақшаға.\n2) Бір уақытта бір термин бер, жауабымды күт.\n3) Қате болса, дұрыс аударманы және оны есте сақтауға көмектесетін қысқа кеңес бер.\n4) Соңында қате кеткен терминдерді бөлек тізім етіп шығар — оларды R-2 карточкаларына қосамын.',
+ru:'Ты — тренер по терминологии. Работаем по этому глоссарию (или по ключевым терминам темы «{topic}»):\n{glossary}\n1) Проведи смешанный тест на 10 терминов: 5 с казахского на русский, 5 с русского на казахский.\n2) Давай по одному термину и жди моего ответа.\n3) Если я ошибся(лась), дай правильный перевод и короткий совет, как его запомнить.\n4) В конце выпиши термины с ошибками отдельным списком — я добавлю их в карточки R-2.'},
+{c:'L-3',m:4,n:'Екінші тілдегі өз мәтініңді тексеру',b:'Қолдану',t:'15–20 мин',g:'Өз мәтініңдегі қателерді өзің түзету, ЖИ қайта жазбайды.',
+kz:'Сен — академиялық жазылым бойынша кеңесшісің ({langN} тілі). Төменде менің өз мәтінім:\n{text}\n1) Мәтінді мен үшін қайта жазба.\n2) Грамматикалық, лексикалық және терминологиялық қателерді кесте түрінде көрсет: үзінді | қате түрі | неге қате | түзету бағыты (дайын нұсқа емес, ереже немесе кеңес).\n3) Ғылыми стильге сай емес сөздерді белгіле.\n4) Мен түзеткен нұсқаны жібергенде, қайта тексер.\n5) Ең жиі қайталанған 2 қатемді атап, оларды болдырмау ережесін бер.',
+ru:'Ты — консультант по академическому письму ({langN} язык). Ниже мой собственный текст:\n{text}\n1) Не переписывай текст за меня.\n2) Покажи грамматические, лексические и терминологические ошибки в таблице: фрагмент | тип ошибки | почему это ошибка | направление исправления (правило или совет, а не готовый вариант).\n3) Отметь слова, не соответствующие научному стилю.\n4) Когда я пришлю исправленный вариант, проверь его снова.\n5) Назови 2 мои самые частые ошибки и дай правило, как их избегать.'},
+{c:'R-1',m:5,n:'Рефлексия және сенімділікті бағалау',b:'Бағалау',t:'5–10 мин',g:'Тақырыпты қаншалықты меңгергеніңді адал бағалау және тексеру.',
+kz:'Сен — өздігінен білім алу жөніндегі тәлімгерсің. Мен «{topic}» тақырыбын оқып бітірдім.\n1) Рефлексияға арналған 3 сұрақ қой, бір-бірден: не түсіндім, не қиын болды, тақырып басқа тақырыптармен қалай байланысты.\n2) Тақырыптың 4–6 кіші тақырыбын атап, әрқайсысы бойынша сенімділігімді 1-ден 5-ке дейін бағалауымды сұра.\n3) Ең жоғары бағалаған кіші тақырып бойынша бір бақылау сұрағын қой — өзімді артық бағаламағанымды тексер.\n4) Соңында қысқа қорытынды бер: мықты тұстарым, әлсіз тұстарым және келесі қадам (BilimPrompt промпт коды).'+LK,
+ru:'Ты — наставник по самообучению. Я закончил(а) изучение темы «{topic}».\n1) Задай мне 3 вопроса для рефлексии, по одному: что я понял(а), что было трудным, как тема связана с другими.\n2) Назови 4–6 подтем и попроси меня оценить уверенность по каждой от 1 до 5.\n3) По подтеме с самой высокой оценкой задай один контрольный вопрос — проверь, не переоцениваю ли я себя.\n4) В конце дай краткий итог: сильные стороны, слабые стороны и следующий шаг (код промпта BilimPrompt).'+LR},
+{c:'R-2',m:5,n:'Карточкалар және интервалды қайталау',b:'Есте сақтау · Бағалау',t:'10 мин',g:'Карточкалар мен 1–3–7–14 күндік қайталау кестесін құру.',
+kz:'Сен — есте сақтау әдістері бойынша жаттықтырушысың. «{topic}» тақырыбы бойынша 10 карточка құрастыр. Менің әлсіз тұстарым: {weak}.\n1) Әр карточка: алдыңғы беті — сұрақ немесе термин, артқы беті — 1–2 сөйлемдік қысқа жауап.\n2) Карточкалардың жартысы әлсіз тұстар бойынша болсын.\n3) Карточкаларды Anki немесе Quizlet-ке көшіруге болатындай «сұрақ ; жауап» форматында бер.\n4) Қайталау кестесін ұсын: бүгін, 1, 3, 7 және 14 күннен кейін, нақты күндерімен. Бүгінгі күн: {date}.\n5) Қазір карточкалар бойынша мені тексер: сұрақты бер, жауабымды күт, «білдім / ішінара / білмедім» деп белгіле.'+LK,
+ru:'Ты — тренер по методам запоминания. Составь 10 карточек по теме «{topic}». Мои слабые места: {weak}.\n1) Каждая карточка: лицевая сторона — вопрос или термин, оборотная — короткий ответ в 1–2 предложения.\n2) Половина карточек — по слабым местам.\n3) Дай карточки в формате «вопрос ; ответ», чтобы их можно было скопировать в Anki или Quizlet.\n4) Предложи график повторения: сегодня, через 1, 3, 7 и 14 дней, с конкретными датами. Сегодня: {date}.\n5) Сейчас проверь меня по карточкам: задай вопрос, дождись ответа, отметь «знаю / частично / не знаю».'+LR},
+{c:'R-3',m:5,n:'Шығармашылық тапсырма: өз мысалың',b:'Жасау',t:'20–40 мин',g:'Меңгерген білім негізінде өз өнімін жасау.',
+kz:'Сен — шығармашылық ойлауды дамытатын тәлімгерсің. Мен «{topic}» тақырыбын меңгердім.\n1) Маған өз өнімімді жасауға 3 тапсырма нұсқасын ұсын: өз мысалымды немесе есебімді ойлап табу, шағын жоба немесе ойын, басқаларға түсіндіретін постер немесе инфографика жоспары.\n2) Мен біреуін таңдаймын және оны өзім орындаймын; сен тек жетелеуші сұрақтар қоясың.\n3) Дайын өнімімді 4 өлшеммен бағала: тақырыпқа сәйкестігі, дұрыстығы, бірегейлігі, түсініктілігі (әрқайсысы 1–5 балл).\n4) Өнімді жақсартуға 2 нақты ұсыныс бер.\nӨнімді мен үшін жасама.'+LK,
+ru:'Ты — наставник, развивающий творческое мышление. Я освоил(а) тему «{topic}».\n1) Предложи 3 варианта задания, чтобы создать собственный продукт: придумать свой пример или задачу, мини-проект или игру, план постера или инфографики для объяснения другим.\n2) Я выберу один и выполню его сам(а); ты только задаёшь наводящие вопросы.\n3) Оцени мой готовый продукт по 4 критериям: соответствие теме, правильность, оригинальность, понятность (1–5 баллов).\n4) Дай 2 конкретных предложения по улучшению.\nНе создавай продукт за меня.'+LR},
+{c:'R-4',m:5,n:'Емтиханға дайындықтың чек-парағы',b:'Бағалау',t:'10–15 мин',g:'Емтиханға дейінгі уақытты басымдылық бойынша бөлу.',
+kz:'Сен — емтиханға дайындық бойынша тьюторсың. {subject} пәнінен {format} күні: {date}. Тақырыптар: {list}. Соңғы E-1 / E-2 нәтижелерім: {results}.\n1) Әр тақырып бойынша дайындық деңгейімді сұра (1–5).\n2) Чек-парақ құр: тақырып | деңгейім | не істеу керек | промпт коды | мерзімі.\n3) Тақырыптарды басымдылық бойынша реттеп, қалған күндерге бөл.\n4) Емтихан алдындағы соңғы күнге қысқа қайталау жоспарын бер.\n5) Жоспардың шынайы екенін тексер: күніне қанша уақыт керегін есепте, тым ауыр болса, айт.'+LK,
+ru:'Ты — тьютор по подготовке к экзаменам. Дата ({format}) по дисциплине «{subject}»: {date}. Темы: {list}. Мои последние результаты E-1 / E-2: {results}.\n1) Спроси мой уровень готовности по каждой теме (1–5).\n2) Составь чек-лист: тема | мой уровень | что сделать | код промпта | срок.\n3) Расставь темы по приоритету и распредели по оставшимся дням.\n4) Дай короткий план повторения на последний день перед экзаменом.\n5) Проверь, реалистичен ли план: посчитай, сколько времени нужно в день, и скажи, если слишком много.'+LR}
+];
+const SCN=[
+ {n:'Жаңа тақырып, толық цикл',who:'студент, СӨЖ',seq:['D-1','P-1','L-1','E-1','R-1','R-2']},
+ {n:'Аралық бақылауға дайындық',who:'студент',seq:['D-3','E-2','E-1','R-4']},
+ {n:'Екінші тілде оқу',who:'орыс немесе қазақ тобының студенті',seq:['L-1','P-4','L-2','L-3']},
+ {n:'ҰБТ-ға дайындық',who:'9–11 сынып оқушысы',seq:['D-1','P-2','E-2','R-2']},
+ {n:'Қорғауға дайындық',who:'дипломдық жұмыс, магистрант',seq:['P-4','E-4','R-1']}];
+const byCode=c=>P.find(p=>p.c===c);
+const mcol=m=>MODS.find(x=>x.id===m).c;
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const store={get(k,d){try{const v=localStorage.getItem('bp-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bp-'+k,JSON.stringify(v))}catch(e){}}};
+const S={code:store.get('code','P-1'),mod:0,pl:store.get('pl','kz'),rule:store.get('rule',true),vals:Object.assign({},DEF,store.get('vals',{})),scn:store.get('scn',0),done:store.get('done',{})};
+const $=id=>document.getElementById(id);
+const tokens=t=>[...new Set((t.match(/\{(\w+)\}/g)||[]).map(x=>x.slice(1,-1)))];
+const valOf=(k,lang)=>{const v=S.vals[k];if(OPT[k])return OPT[k][lang][v]??'';return String(v??'').trim()};
+function fill(p,lang,html){
+  const t=p[lang];
+  const ph=lang==='kz'?{subject:'ПӘН',topic:'ТАҚЫРЫП',concept:'ҰҒЫМ',text:'МӘТІН',syllabus:'СИЛЛАБУС МӘТІНІ',glossary:'ГЛОССАРИЙ',weak:'ӘЛСІЗ ТҰСТАР',date:'КҮН',list:'ТІЗІМ',results:'НӘТИЖЕЛЕР',abstract:'АННОТАЦИЯ'}:{subject:'ДИСЦИПЛИНА',topic:'ТЕМА',concept:'ПОНЯТИЕ',text:'ТЕКСТ',syllabus:'ТЕКСТ СИЛЛАБУСА',glossary:'ГЛОССАРИЙ',weak:'СЛАБЫЕ МЕСТА',date:'ДАТА',list:'СПИСОК',results:'РЕЗУЛЬТАТЫ',abstract:'АННОТАЦИЯ'};
+  let out=html?'':t;
+  if(!html){out=t.replace(/\{(\w+)\}/g,(m,k)=>valOf(k,lang)||'['+(ph[k]||k)+']');}
+  else{out=t.split(/(\{\w+\})/).map(part=>{const m=part.match(/^\{(\w+)\}$/);if(!m)return esc(part);const v=valOf(m[1],lang);return v?'<mark>'+esc(v)+'</mark>':'<span class="ph">['+esc(ph[m[1]]||m[1])+']</span>'}).join('');}
+  if(S.rule){out+=html?'<span class="rule">'+esc(RULE[lang])+'</span>':'\n\n'+RULE[lang];}
+  return out;
+}
+function renderMods(){
+  $('mods').innerHTML=['<button class="chip" data-m="0" aria-pressed="'+(S.mod===0)+'">Барлығы</button>'].concat(MODS.map(m=>'<button class="chip" data-m="'+m.id+'" aria-pressed="'+(S.mod===m.id)+'" style="'+(S.mod===m.id?'background:'+m.c+';border-color:'+m.c+';color:#fff':'')+'">'+m.id+' · '+m.kz+'</button>')).join('');
+}
+function renderList(){
+  $('list').innerHTML=P.filter(p=>!S.mod||p.m===S.mod).map(p=>'<button class="item" role="listitem" data-c="'+p.c+'" aria-current="'+(p.c===S.code)+'" style="--mc:'+mcol(p.m)+'"><b style="background:'+mcol(p.m)+'">'+p.c+'</b><span>'+esc(p.n)+'</span><small>'+esc(p.b)+' · '+p.t+'</small></button>').join('');
+}
+function renderForm(){
+  const p=byCode(S.code),m=MODS.find(x=>x.id===p.m);
+  document.querySelector('.grid').style.setProperty('--mc',m.c);
+  const ks=tokens(p.kz+p.ru);
+  $('form').innerHTML='<h2>'+p.c+'. '+esc(p.n)+'</h2><div class="meta"><span class="tag">'+m.id+'-модуль · '+m.kz+'</span><span class="tag">Блум: '+esc(p.b)+'</span><span class="tag">≈ '+p.t+'</span></div><p class="goal">'+esc(p.g)+'</p>'+
+  ks.map(k=>{const f=FIELDS[k];const id='f-'+k;
+    if(f[1]==='select')return '<label for="'+id+'">'+f[0]+'</label><select id="'+id+'" data-k="'+k+'">'+OPTLBL[k].map((o,i)=>'<option value="'+i+'"'+(+S.vals[k]===i?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+    if(f[1]==='area')return '<label for="'+id+'">'+f[0]+'</label><textarea id="'+id+'" data-k="'+k+'">'+esc(S.vals[k]??'')+'</textarea>';
+    return '<label for="'+id+'">'+f[0]+'</label><input id="'+id+'" data-k="'+k+'" value="'+esc(S.vals[k]??'')+'">'}).join('')+
+  '<div class="row"><span style="font-size:14px;font-weight:600">Промпт тілі</span><div class="seg" role="group" aria-label="Промпт тілі"><button type="button" data-pl="kz" aria-pressed="'+(S.pl==='kz')+'">Қазақша</button><button type="button" data-pl="ru" aria-pressed="'+(S.pl==='ru')+'">Русский</button></div></div>'+
+  '<div class="row"><label class="check"><input type="checkbox" id="f-rule"'+(S.rule?' checked':'')+'> Академиялық адалдық ережесін қосу</label></div>'+
+  '<div class="row"><button class="btn" type="button" id="reset">Мысалды қайтару</button><button class="btn" type="button" id="clear">Өрістерді тазарту</button></div>';
+}
+function renderCard(){
+  const p=byCode(S.code);
+  $('pcard').style.setProperty('--mc',mcol(p.m));
+  $('pcode').textContent=p.c;$('pname').textContent=p.n;
+  $('ptext').innerHTML=fill(p,S.pl,true);
+  const plain=fill(p,S.pl,false);
+  $('gpt').href='https://chatgpt.com/?q='+encodeURIComponent(plain);
+  $('cla').href='https://claude.ai/new?q='+encodeURIComponent(plain);
+  const words=plain.split(/\s+/).filter(Boolean).length;
+  $('count').textContent=words+' сөз';
+}
+function renderAll(){renderMods();renderList();renderForm();renderCard();}
+function save(){store.set('vals',S.vals);store.set('code',S.code);store.set('pl',S.pl);store.set('rule',S.rule);}
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('.chip');if(ch){S.mod=+ch.dataset.m;renderMods();renderList();return}
+  const it=e.target.closest('.item');if(it){S.code=it.dataset.c;save();renderList();renderForm();renderCard();return}
+  const pl=e.target.closest('[data-pl]');if(pl){S.pl=pl.dataset.pl;save();renderForm();renderCard();return}
+  if(e.target.id==='reset'){S.vals=Object.assign({},DEF);save();renderForm();renderCard();return}
+  if(e.target.id==='clear'){Object.keys(S.vals).forEach(k=>{if(!OPT[k])S.vals[k]=''});save();renderForm();renderCard();return}
+  if(e.target.id==='copy'){copyText(fill(byCode(S.code),S.pl,false),'toast');return}
+  const op=e.target.closest('[data-open]');if(op){S.code=op.dataset.open;save();location.hash='constructor';renderAll();return}
+  const sc=e.target.closest('[data-s]');if(sc){S.scn=+sc.dataset.s;store.set('scn',S.scn);renderPath();return}
+  const tc=e.target.closest('[data-t]');if(tc){const c=tc.dataset.t;T.codes=T.codes.includes(c)?T.codes.filter(x=>x!==c):T.codes.concat(c);renderTeacher();return}
+  if(e.target.id==='tCopy'){copyText($('tOut').textContent,'tToast');}
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.k;
+  if(k){S.vals[k]=OPT[k]?+e.target.value:e.target.value;save();renderCard();return}
+  if(e.target.id==='f-rule'){S.rule=e.target.checked;save();renderCard();return}
+  if(e.target.id==='rDate'){store.set('rdate',e.target.value);renderDates();return}
+  if(e.target.matches('#tNum,#tTopic,#tDue'))renderTeacher();
+});
+document.addEventListener('change',e=>{
+  if(e.target.matches('[data-done]')){const key=S.scn+':'+e.target.dataset.done;S.done[key]=e.target.checked;store.set('done',S.done);renderPath();}
+});
+async function copyText(t,where){
+  try{await navigator.clipboard.writeText(t);$(where).textContent='Көшірілді. Енді чат-ботқа қойыңыз.'}
+  catch(err){$(where).textContent='Автоматты көшіру болмады: мәтінді белгілеп, Ctrl+C басыңыз.'}
+  setTimeout(()=>{$(where).textContent=''},3000);
+}
+/* path */
+const mins=t=>{const a=t.match(/\d+/g).map(Number);return [a[0],a[a.length-1]]};
+function renderPath(){
+  $('scn').innerHTML=SCN.map((s,i)=>{const r=s.seq.map(c=>mins(byCode(c).t)).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);return '<button type="button" data-s="'+i+'" aria-pressed="'+(S.scn===i)+'"><b>'+esc(s.n)+'</b><small>'+esc(s.who)+' · '+s.seq.length+' қадам · '+r[0]+'–'+r[1]+' мин</small></button>'}).join('');
+  const s=SCN[S.scn];
+  $('sTitle').textContent=s.n;$('sSub').textContent=s.seq.join(' → ');
+  const done=s.seq.filter(c=>S.done[S.scn+':'+c]).length;
+  const left=s.seq.filter(c=>!S.done[S.scn+':'+c]).map(c=>mins(byCode(c).t)).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
+  $('sBar').style.width=(done/s.seq.length*100)+'%';
+  $('sProg').textContent=done+' / '+s.seq.length+' қадам орындалды'+(done<s.seq.length?' · қалғаны шамамен '+left[0]+'–'+left[1]+' мин':' · сценарий аяқталды');
+  $('route').innerHTML=s.seq.map(c=>{const p=byCode(c),d=!!S.done[S.scn+':'+c];return '<li class="'+(d?'done':'')+'"><span class="stop" style="background:'+mcol(p.m)+'">'+p.c+'</span><span class="nm">'+esc(p.n)+'<small>'+esc(p.b)+' · '+p.t+'</small></span><span class="acts"><label class="check" style="margin:0"><input type="checkbox" data-done="'+c+'"'+(d?' checked':'')+' aria-label="'+p.c+' орындалды"></label><button class="btn" type="button" data-open="'+c+'">Ашу</button></span></li>'}).join('');
+}
+function renderDates(){
+  const v=$('rDate').value;const base=v?new Date(v+'T00:00:00'):new Date();
+  $('dates').innerHTML=[1,3,7,14].map(n=>{const d=new Date(base);d.setDate(d.getDate()+n);return '<div><b>'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'</b><small>+'+n+' күн</small></div>'}).join('');
+}
+/* teacher */
+const T={codes:['P-1','E-1','R-1']};
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderTeacher(){
+  $('tCodes').innerHTML=P.map(p=>'<button type="button" data-t="'+p.c+'" aria-pressed="'+T.codes.includes(p.c)+'" style="--mc:'+mcol(p.m)+'" title="'+esc(p.n)+'">'+p.c+'</button>').join('');
+  const n=$('tNum').value||'_',top=$('tTopic').value.trim()||'_____',due=$('tDue').value;
+  const dueTxt=due?due.split('-').reverse().join('.'):'_____';
+  const list=T.codes.map(c=>{const p=byCode(c);return '  • '+p.c+' — '+p.n+' (≈ '+p.t+')'}).join('\n');
+  $('tOut').textContent='№'+n+' СӨЖ. Тақырып: «'+top+'»\n\nТапсырма: BilimPrompt каталогынан мына промпттардан ретімен өтіңіз:\n'+(list||'  (промпт таңдалмаған)')+'\n\nПромпттағы [ТАҚЫРЫП] және басқа өрістерге осы тақырыпты қойыңыз. ЖИ дайын жауап бермейді: сұрақтарға өзіңіз жауап бересіз.\n\nТапсыратыныңыз:\n  1) диалог логы (сілтеме немесе скриншот);\n  2) R-1 бойынша қысқа рефлексия, 5–7 сөйлем;\n  3) ЖИ-ден алынған әлсіз тұстар тізімі.\n\nБағалау (ұсыныс): диалогтағы өз жауаптарыңыз — 40%, рефлексия — 30%, әлсіз тұстармен жұмыс — 30%.\nТапсыру мерзімі: '+dueTxt+'.';
+}
+/* routing */
+function route(){
+  const v=['constructor','path','teacher'].includes(location.hash.slice(1))?location.hash.slice(1):'constructor';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});
+}
+window.addEventListener('hashchange',route);
+$('rDate').value=store.get('rdate',iso(today));
+const due=new Date(today);due.setDate(due.getDate()+7);$('tDue').value=iso(due);
+renderAll();renderPath();renderDates();renderTeacher();route();
+}
+</script>
+</body>
+</html>
